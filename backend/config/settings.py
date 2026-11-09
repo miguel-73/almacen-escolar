@@ -102,6 +102,9 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
+# En producción sin bucket, los archivos van a la base de datos (no se pierden al reiniciar).
+if env.bool("ARCHIVOS_EN_BASE_DE_DATOS", default=not DEBUG) and not S3_BUCKET:
+    STORAGES["default"] = {"BACKEND": "apps.core.almacen_bd.AlmacenEnBaseDeDatos"}
 if S3_BUCKET:
     STORAGES["default"] = {
         "BACKEND": "storages.backends.s3.S3Storage",
