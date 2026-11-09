@@ -1,4 +1,4 @@
-import { History } from 'lucide-react'
+import { History, Monitor, Smartphone } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 import { api } from '../api/cliente'
 import type { Actividad as Registro, Pagina, UsuarioGestion } from '../api/tipos'
@@ -43,7 +43,19 @@ const COLUMNAS: Columna<Registro>[] = [
         </Chip>
       ),
   },
-  { titulo: 'Desde', celda: (r) => <span className="codigo tenue">{r.ip ?? '—'}</span> },
+  {
+    titulo: 'Dispositivo',
+    celda: (r) =>
+      r.dispositivo ? (
+        <span className="actividad-dispositivo">
+          {/iPhone|Android|iPad/.test(r.dispositivo) ? <Smartphone size={14} aria-hidden /> : <Monitor size={14} aria-hidden />}
+          {r.dispositivo}
+        </span>
+      ) : (
+        <span className="tenue">—</span>
+      ),
+  },
+  { titulo: 'Desde (IP)', celda: (r) => <span className="codigo tenue">{r.ip ?? '—'}</span> },
 ]
 
 /** Registro de actividad: lo consultan rectoría y control interno. */

@@ -84,6 +84,7 @@ export type Actividad = {
   codigo_respuesta: number
   exitosa: boolean
   ip: string | null
+  dispositivo: string
 }
 
 export type EstadoBien = 'bueno' | 'regular' | 'danado'

@@ -20,6 +20,9 @@ class RegistroActividad(models.Model):
     descripcion = models.CharField(max_length=200)
     codigo_respuesta = models.PositiveSmallIntegerField()
     ip = models.GenericIPAddressField(null=True, blank=True)
+    dispositivo = models.CharField(
+        max_length=60, blank=True, help_text="Equipo y navegador, por ejemplo «iPhone · Safari»."
+    )
 
     class Meta:
         ordering = ["-fecha", "-id"]

@@ -72,6 +72,42 @@ def describir(metodo: str, ruta: str) -> str:
     return f"{metodo} {ruta}"[:200]
 
 
+# Orden importante: Edge y Opera también dicen "Chrome", y Chrome también dice "Safari".
+_NAVEGADORES = (
+    ("Edg", "Edge"),
+    ("OPR/", "Opera"),
+    ("SamsungBrowser", "Samsung Internet"),
+    ("CriOS", "Chrome"),
+    ("FxiOS", "Firefox"),
+    ("Firefox/", "Firefox"),
+    ("Chrome/", "Chrome"),
+    ("Safari/", "Safari"),
+)
+_SISTEMAS = (
+    ("iPhone", "iPhone"),
+    ("iPad", "iPad"),
+    ("Android", "Android"),
+    ("CrOS", "Chromebook"),
+    ("Windows", "Windows"),
+    ("Macintosh", "Mac"),
+    ("Linux", "Linux"),
+)
+
+
+def dispositivo_de(agente: str) -> str:
+    """Equipo y navegador legibles a partir del User-Agent: «iPhone · Safari», «Windows · Edge».
+
+    La IP interna del equipo no la entrega ningún navegador; esto es lo que sí se puede saber.
+    """
+    if not agente:
+        return ""
+    sistema = next((nombre for marca, nombre in _SISTEMAS if marca in agente), "")
+    navegador = next((nombre for marca, nombre in _NAVEGADORES if marca in agente), "")
+    if not sistema and not navegador:
+        return "Otro"
+    return " · ".join(p for p in (sistema, navegador) if p)
+
+
 def ip_de(request: HttpRequest) -> str | None:
     # ponytail: confiar en X-Forwarded-For solo detrás del proxy de Railway; ajustar si cambia.
     reenviada = request.META.get("HTTP_X_FORWARDED_FOR", "")
@@ -102,5 +138,6 @@ class RegistroActividadMiddleware:
                 descripcion=descripcion,
                 codigo_respuesta=respuesta.status_code,
                 ip=ip_de(request),
+                dispositivo=dispositivo_de(request.META.get("HTTP_USER_AGENT", "")),
             )
         return respuesta

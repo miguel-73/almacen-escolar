@@ -8475,3 +8475,14 @@ button.enlace:hover {
 .lateral-usuario {
   margin-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
+
+.actividad-dispositivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+.actividad-dispositivo svg {
+  color: var(--tenue);
+}

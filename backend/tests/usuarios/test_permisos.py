@@ -84,3 +84,40 @@ def test_yo_entrega_rol_y_capacidades(crear_usuario) -> None:
         "Docente",
         sorted(PREDETERMINADAS[Rol.DOCENTE]),
     )
+
+
+@pytest.mark.parametrize(
+    ("agente", "esperado"),
+    [
+        (
+            "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 "
+            "(KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+            "iPhone · Safari",
+        ),
+        (
+            "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 "
+            "(KHTML, like Gecko) CriOS/131.0 Mobile/15E148 Safari/604.1",
+            "iPhone · Chrome",
+        ),
+        (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/131.0 Safari/537.36 Edg/131.0",
+            "Windows · Edge",
+        ),
+        (
+            "Mozilla/5.0 (Linux; Android 14; SM-A546E) AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/131.0 Mobile Safari/537.36",
+            "Android · Chrome",
+        ),
+        (
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) Gecko/20100101 Firefox/132.0",
+            "Mac · Firefox",
+        ),
+        ("", ""),
+        ("curl/8.4", "Otro"),
+    ],
+)
+def test_dispositivo_legible(agente, esperado) -> None:
+    from apps.usuarios.actividad import dispositivo_de
+
+    assert dispositivo_de(agente) == esperado

@@ -165,6 +165,7 @@ class ActividadSerializer(serializers.ModelSerializer):
             "codigo_respuesta",
             "exitosa",
             "ip",
+            "dispositivo",
         ]
 
     def get_usuario_foto(self, registro: RegistroActividad) -> str | None:
