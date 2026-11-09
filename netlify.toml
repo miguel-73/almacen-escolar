@@ -1,0 +1,28 @@
+# Netlify: el front (React + Vite). VITE_API_URL se pone en el panel de Netlify con la
+# dirección del back en Render (por ejemplo https://almacen-escolar-api.onrender.com).
+[build]
+  base = "frontend"
+  command = "pnpm install --frozen-lockfile && pnpm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Aplicación de una sola página: cualquier ruta (como /B/TEC-00012 del QR) abre index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(self), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
