@@ -79,6 +79,31 @@ def _dibujar_qr(canvas: Canvas, valor: str, x: float, y: float, lado: float) -> 
     renderPDF.draw(dibujo, canvas, x, y)
 
 
+def _tamano_que_cabe(texto: str, fuente: str, maximo: float, minimo: float, ancho: float) -> float:
+    """El tamaño de letra más grande, entre mínimo y máximo, con el que el texto cabe."""
+    tamano = maximo
+    while tamano > minimo and stringWidth(texto, fuente, tamano) > ancho:
+        tamano -= 0.25
+    return max(tamano, minimo)
+
+
+def _partir(texto: str, fuente: str, tamano: float, ancho: float, lineas: int) -> list[str]:
+    """Reparte el texto en hasta `lineas` renglones por palabras; solo el último se recorta."""
+    palabras, renglones, actual = texto.split(), [], ""
+    for palabra in palabras:
+        prueba = f"{actual} {palabra}".strip()
+        if stringWidth(prueba, fuente, tamano) <= ancho or not actual:
+            actual = prueba
+        else:
+            renglones.append(actual)
+            actual = palabra
+    if actual:
+        renglones.append(actual)
+    if len(renglones) > lineas:
+        renglones = renglones[: lineas - 1] + [" ".join(renglones[lineas - 1 :])]
+    return [_recortar(r, fuente, tamano, ancho) for r in renglones]
+
+
 def _rotulo_qr(
     canvas: Canvas,
     d: DatosRotulo,
@@ -89,22 +114,32 @@ def _rotulo_qr(
     institucion: str,
     url: str,
 ) -> None:
-    """QR a la izquierda y los datos a la derecha. Todo escala con el alto del rótulo."""
+    """QR a la izquierda y los datos a la derecha. El código nunca se recorta: la letra se
+    achica hasta que cabe completo. Nombre y ubicación pasan a dos renglones si hace falta."""
     k = alto / inch
     relleno = RELLENO * k
     lado = alto - 2 * relleno
     _dibujar_qr(canvas, url, x + relleno, y + relleno, lado)
     tx = x + 2 * relleno + lado
     libre = ancho - (tx - x) - relleno
-    lineas = [
-        ("Helvetica", 6 * k, alto - 0.2 * inch * k, institucion),
-        ("Helvetica-Bold", 12 * k, 0.46 * inch * k, d.codigo),
-        ("Helvetica", 7 * k, 0.28 * inch * k, d.nombre),
-        ("Helvetica", 6 * k, 0.14 * inch * k, d.ubicacion),
-    ]
-    for fuente, tamano, alto_linea, texto in lineas:
+
+    renglones: list[tuple[str, float, str]] = []
+    t = _tamano_que_cabe(institucion, "Helvetica", 6 * k, 4.5 * k, libre)
+    renglones.append(("Helvetica", t, _recortar(institucion, "Helvetica", t, libre)))
+    t = _tamano_que_cabe(d.codigo, "Helvetica-Bold", 13 * k, 4, libre)
+    renglones.append(("Helvetica-Bold", t, d.codigo))
+    t = _tamano_que_cabe(d.nombre, "Helvetica", 7.5 * k, 6 * k, libre)
+    renglones += [("Helvetica", t, r) for r in _partir(d.nombre, "Helvetica", t, libre, 2)]
+    t = _tamano_que_cabe(d.ubicacion, "Helvetica", 6 * k, 5 * k, libre)
+    renglones += [("Helvetica", t, r) for r in _partir(d.ubicacion, "Helvetica", t, libre, 2)]
+
+    # El bloque de texto se centra en el alto del rótulo.
+    altos = [tamano * 1.22 for _, tamano, _ in renglones]
+    techo = y + alto / 2 + sum(altos) / 2
+    for (fuente, tamano, texto), alto_renglon in zip(renglones, altos, strict=True):
+        techo -= alto_renglon
         canvas.setFont(fuente, tamano)
-        canvas.drawString(tx, y + alto_linea, _recortar(texto, fuente, tamano, libre))
+        canvas.drawString(tx, techo + tamano * 0.22, texto)
 
 
 def _rotulo_barras(

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { CSSProperties } from 'react'
 import { Printer } from 'lucide-react'
 import { api } from '../api/cliente'
 import { descargarRotulos, PAPELES, papelGuardado } from '../rotulos'
@@ -37,7 +38,7 @@ export function RotuloBien({ codigo, puedeImprimir }: { codigo: string; puedeImp
       <Qr filas={d.qr} />
       <div className="rotulo-vista-texto">
         <small>{d.institucion}</small>
-        <strong>{d.codigo}</strong>
+        <strong style={{ '--letras': d.codigo.length } as CSSProperties}>{d.codigo}</strong>
         <span>{d.nombre}</span>
         <small>{d.ubicacion}</small>
       </div>

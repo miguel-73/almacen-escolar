@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { CSSProperties } from 'react'
 import { useMarca } from '../marca'
 import { FileDown, Printer, QrCode } from 'lucide-react'
 import type { FormEvent } from 'react'
@@ -63,7 +64,7 @@ function VistaRotulo({ papel, codigo, nombre, lugar }: { papel: Papel; codigo: s
       <QrMuestra texto={codigo} />
       <div className="rotulo-vista-texto">
         <small>{institucion?.nombre ?? 'Institución educativa'}</small>
-        <strong>{codigo}</strong>
+        <strong style={{ '--letras': codigo.length } as CSSProperties}>{codigo}</strong>
         <span>{nombre}</span>
         <small>{lugar}</small>
       </div>

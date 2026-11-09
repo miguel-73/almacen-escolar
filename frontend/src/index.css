@@ -7271,10 +7271,23 @@ kbd {
   gap: 0.15em;
 }
 
+.rotulo-vista-texto {
+  flex: 1;
+  container-type: inline-size;
+}
+
+/* Como en el PDF: el código nunca se corta (la letra se ajusta al ancho);
+   nombre y ubicación pasan a dos renglones si hace falta. */
 .rotulo-vista-texto > * {
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.rotulo-vista-texto > small:first-child {
+  -webkit-line-clamp: 1;
 }
 
 .rotulo-vista-texto small {
@@ -7282,7 +7295,9 @@ kbd {
 }
 
 .rotulo-vista-texto strong {
-  font-size: 1.55em;
+  display: block;
+  white-space: nowrap;
+  font-size: min(1.55em, calc(100cqi / var(--letras, 9) / 0.62));
 }
 
 .rotulo-vista-texto span {
