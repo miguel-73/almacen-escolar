@@ -242,6 +242,7 @@ a {
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   background:
@@ -1921,6 +1922,10 @@ tbody tr:last-child td {
   .lateral {
     position: fixed;
     inset: 0 auto 0 0;
+    /* El alto lo dan top y bottom: en iPhone 100vh incluye la barra del navegador y
+       dejaba el usuario, el tema y el botón de salir por debajo de la pantalla. */
+    height: auto;
+    max-height: 100dvh;
     width: min(290px, 86vw);
     transform: translateX(-100%);
     transition: transform 0.22s ease;
@@ -8449,4 +8454,9 @@ button.enlace:hover {
     animation: none;
     transform: none;
   }
+}
+
+/* Que el bloque del usuario no quede bajo la barra de inicio del iPhone. */
+.lateral-usuario {
+  margin-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
