@@ -27,11 +27,14 @@ def test_cargar_demo_no_corre_dos_veces(settings) -> None:
         call_command("cargar_demo")
 
 
-def test_cargar_demo_exige_clave(settings) -> None:
+def test_cargar_demo_sin_clave_deja_al_demo_sin_acceso(settings) -> None:
+    from django.contrib.auth import get_user_model
+
     settings.DEMO_CLAVE = ""
 
-    with pytest.raises(CommandError, match="DEMO_CLAVE"):
-        call_command("cargar_demo")
+    call_command("cargar_demo")
+
+    assert not get_user_model().objects.get(username="almacen.demo").has_usable_password()
 
 
 def test_ampliar_demo_suma_meses_responsables_y_prestamos(settings) -> None:

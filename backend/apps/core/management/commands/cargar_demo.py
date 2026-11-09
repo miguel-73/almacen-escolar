@@ -158,15 +158,17 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(f"Demo cargada: {Bien.objects.count()} bienes."))
 
     def _usuario_demo(self):
-        """Almacenista de prueba con la clave que diga DEMO_CLAVE en el .env (no se imprime)."""
+        """Almacenista de prueba. Con DEMO_CLAVE puede entrar; sin ella queda sin acceso
+        (los datos de demostración igual quedan a su nombre)."""
         clave = getattr(settings, "DEMO_CLAVE", "")
-        if not clave:
-            raise CommandError("Defina DEMO_CLAVE en el .env para crear el usuario demo.")
         usuario, _ = get_user_model().objects.get_or_create(
             username="almacen.demo",
             defaults={"first_name": "Almacén", "last_name": "Demo", "is_staff": True},
         )
-        usuario.set_password(clave)
+        if clave:
+            usuario.set_password(clave)
+        else:
+            usuario.set_unusable_password()
         usuario.save()
         asignar_rol(usuario, Rol.ALMACENISTA)
         return usuario

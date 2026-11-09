@@ -46,6 +46,6 @@ services:
       - key: ADMIN_CLAVE
         sync: false
       - key: CARGAR_DEMO
-        value: "0"
+        value: "1"
       - key: DEMO_CLAVE
         sync: false
