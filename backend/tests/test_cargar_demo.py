@@ -140,3 +140,17 @@ def test_preparar_produccion_crea_el_admin_una_sola_vez(monkeypatch) -> None:
 
     admin = get_user_model().objects.get(username="rectoria")
     assert admin.is_superuser and admin.check_password("Una-clave-larga-2026")
+
+
+def test_preparar_produccion_restablece_la_clave_si_se_pide(monkeypatch) -> None:
+    from django.contrib.auth import get_user_model
+
+    monkeypatch.setenv("ADMIN_USUARIO", "rectoria")
+    monkeypatch.setenv("ADMIN_CLAVE", "Clave-inicial-2026")
+    call_command("preparar_produccion")
+    monkeypatch.setenv("ADMIN_CLAVE", "Clave-nueva-2026-x")
+    monkeypatch.setenv("ADMIN_RESETEAR", "1")
+
+    call_command("preparar_produccion")
+
+    assert get_user_model().objects.get(username="rectoria").check_password("Clave-nueva-2026-x")

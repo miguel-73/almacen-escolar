@@ -24,6 +24,13 @@ class Command(BaseCommand):
                 username=usuario, email=os.environ.get("ADMIN_CORREO", ""), password=clave
             )
             self.stdout.write(self.style.SUCCESS(f"Administrador {usuario} creado."))
+        elif usuario and clave and os.environ.get("ADMIN_RESETEAR") == "1":
+            # Para recuperar el acceso: pone la clave de ADMIN_CLAVE y todos los permisos.
+            admin = modelo.objects.get(username=usuario)
+            admin.set_password(clave)
+            admin.is_superuser = admin.is_staff = admin.is_active = True
+            admin.save()
+            self.stdout.write(self.style.SUCCESS(f"Clave y permisos de {usuario} restablecidos."))
         elif usuario:
             self.stdout.write(f"El administrador {usuario} ya existe; no se cambia.")
 

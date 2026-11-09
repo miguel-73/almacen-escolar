@@ -45,6 +45,8 @@ services:
         sync: false
       - key: ADMIN_CLAVE
         sync: false
+      - key: ADMIN_RESETEAR
+        value: "0"
       - key: CARGAR_DEMO
         value: "1"
       - key: DEMO_CLAVE
