@@ -95,22 +95,23 @@ MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 # Archivos subidos: en el disco en local; en producción, en un bucket compatible con S3
-# (Cloudflare R2), porque el disco del servidor gratis se borra en cada reinicio.
-# Se sirven siempre por enlaces firmados de la API (apps/core/archivos.py), nunca públicos.
-R2_BUCKET = env("R2_BUCKET", default="")
+# (Neon Object Storage o Cloudflare R2), porque el disco del servidor gratis se borra en cada
+# reinicio. Se sirven siempre por enlaces firmados de la API (apps/core/archivos.py).
+S3_BUCKET = env("S3_BUCKET", default="")
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
-if R2_BUCKET:
+if S3_BUCKET:
     STORAGES["default"] = {
         "BACKEND": "storages.backends.s3.S3Storage",
         "OPTIONS": {
-            "bucket_name": R2_BUCKET,
-            "endpoint_url": env("R2_ENDPOINT"),
-            "access_key": env("R2_ACCESS_KEY_ID"),
-            "secret_key": env("R2_SECRET_ACCESS_KEY"),
-            "region_name": "auto",
+            "bucket_name": S3_BUCKET,
+            "endpoint_url": env("S3_ENDPOINT"),
+            "access_key": env("S3_ACCESS_KEY_ID"),
+            "secret_key": env("S3_SECRET_ACCESS_KEY"),
+            "region_name": env("S3_REGION", default="auto"),
+            "addressing_style": "path",
             "default_acl": None,
             "querystring_auth": True,
             "file_overwrite": False,
