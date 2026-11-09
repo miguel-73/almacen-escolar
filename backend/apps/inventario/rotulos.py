@@ -118,10 +118,13 @@ def _rotulo_qr(
     achica hasta que cabe completo. Nombre y ubicación pasan a dos renglones si hace falta."""
     k = alto / inch
     relleno = RELLENO * k
-    lado = alto - 2 * relleno
-    _dibujar_qr(canvas, url, x + relleno, y + relleno, lado)
+    # En etiquetas altas (60 x 40) el QR no puede ocupar todo el alto: le quitaría el espacio
+    # al texto. Se limita al 45 % del ancho y se centra en el alto.
+    lado = min(alto - 2 * relleno, ancho * 0.45)
+    _dibujar_qr(canvas, url, x + relleno, y + (alto - lado) / 2, lado)
     tx = x + 2 * relleno + lado
     libre = ancho - (tx - x) - relleno
+    k = min(k, libre / (1.15 * inch))
 
     renglones: list[tuple[str, float, str]] = []
     t = _tamano_que_cabe(institucion, "Helvetica", 6 * k, 4.5 * k, libre)
